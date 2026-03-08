@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>עוזר הסתברות - בגרות 371</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #4361ee;
+    --primary-light: #eef0ff;
+    --success: #2ec4b6;
+    --success-light: #e8faf8;
+    --warning: #ff9f1c;
+    --warning-light: #fff6e8;
+    --danger: #e63946;
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --text: #2b2d42;
+    --text-light: #8d99ae;
+    --shadow: 0 4px 24px rgba(0,0,0,0.07);
+    --radius: 16px;
+  }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .header {
+    text-align: center;
+    padding: 30px 20px;
+    margin-bottom: 24px;
+  }
+
+  .header h1 {
+    font-size: 2em;
+    font-weight: 900;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+
+  .header p {
+    color: var(--text-light);
+    font-size: 1.1em;
+  }
+
+  .problem-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    border-right: 5px solid var(--primary);
+  }
+
+  .problem-card h2 {
+    font-size: 1.2em;
+    margin-bottom: 16px;
+    color: var(--primary);
+  }
+
+  .problem-card .data-box {
+    background: var(--primary-light);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 12px 0;
+    line-height: 2;
+  }
+
+  .data-box .num {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 1.1em;
+  }
+
+  .help-level-selector {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .help-level-selector h3 {
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+
+  .level-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .level-btn {
+    padding: 10px 20px;
+    border: 2px solid var(--primary);
+    background: white;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.95em;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: var(--primary);
+  }
+
+  .level-btn:hover, .level-btn.active {
+    background: var(--primary);
+    color: white;
+  }
+
+  .level-btn.active {
+    transform: scale(1.05);
+  }
+
+  .question-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .question-card.locked {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .question-card.completed {
+    border-right: 5px solid var(--success);
+  }
+
+  .question-header {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .question-header:hover {
+    background: #fafbff;
+  }
+
+  .q-number {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.2em;
+    flex-shrink: 0;
+  }
+
+  .question-card.completed .q-number {
+    background: var(--success);
+    color: white;
+  }
+
+  .q-text {
+    flex: 1;
+    font-weight: 500;
+    font-size: 1.05em;
+    line-height: 1.6;
+  }
+
+  .q-status {
+    font-size: 1.4em;
+    flex-shrink: 0;
+  }
+
+  .question-body {
+    display: none;
+    padding: 0 24px 24px;
+  }
+
+  .question-card.open .question-body {
+    display: block;
+  }
+
+  .hint-area {
+    margin-bottom: 16px;
+  }
+
+  .hint-box {
+    background: var(--warning-light);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    border-right: 4px solid var(--warning);
+    animation: fadeIn 0.4s ease;
+    line-height: 1.8;
+  }
+
+  .hint-box.solution {
+    background: var(--success-light);
+    border-right-color: var(--success);
+  }
+
+  .hint-box h4 {
+    margin-bottom: 8px;
+    color: var(--warning);
+    font-size: 0.9em;
+  }
+
+  .hint-box.solution h4 {
+    color: var(--success);
+  }
+
+  .hint-box .math {
+    display: block;
+    text-align: center;
+    font-size: 1.3em;
+    font-weight: 700;
+    margin: 10px 0;
+    color: var(--primary);
+    direction: ltr;
+  }
+
+  .hint-box .formula {
+    display: block;
+    background: white;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    font-size: 1.1em;
+    margin: 8px 0;
+    direction: ltr;
+    font-weight: 500;
+  }
+
+  .more-help-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    background: var(--warning-light);
+    color: #e88a00;
+    border: 2px solid var(--warning);
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.95em;
+    font-weight: 600;
+    transition: all 0.2s;
+    margin-bottom: 16px;
+  }
+
+  .more-help-btn:hover {
+    background: var(--warning);
+    color: white;
+  }
+
+  .more-help-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .answer-section {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .answer-section label {
+    font-weight: 600;
+    font-size: 1em;
+  }
+
+  .answer-input {
+    flex: 1;
+    min-width: 120px;
+    padding: 12px 16px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 1.1em;
+    text-align: center;
+    direction: ltr;
+    transition: border 0.2s;
+  }
+
+  .answer-input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  .answer-input.correct {
+    border-color: var(--success);
+    background: var(--success-light);
+  }
+
+  .answer-input.wrong {
+    border-color: var(--danger);
+    background: #fff0f1;
+  }
+
+  .check-btn {
+    padding: 12px 28px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: 'Heebo', sans-serif;
+    font-size: 1em;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .check-btn:hover {
+    background: #3451d1;
+    transform: translateY(-1px);
+  }
+
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 500;
+    animation: fadeIn 0.3s ease;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct {
+    background: var(--success-light);
+    color: #1a8a7f;
+  }
+  .feedback.wrong {
+    background: #fff0f1;
+    color: var(--danger);
+  }
+  .feedback.encouragement {
+    background: var(--warning-light);
+    color: #c47600;
+  }
+
+  .progress-bar {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+
+  .progress-bar h3 {
+    margin-bottom: 12px;
+    font-size: 0.95em;
+  }
+
+  .bar-track {
+    height: 12px;
+    background: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    border-radius: 10px;
+    transition: width 0.6s ease;
+    width: 0%;
+  }
+
+  .celebration {
+    display: none;
+    text-align: center;
+    padding: 40px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    animation: fadeIn 0.5s ease;
+  }
+
+  .celebration.show { display: block; }
+
+  .celebration h2 {
+    font-size: 1.8em;
+    color: var(--success);
+    margin-bottom: 12px;
+  }
+
+  .celebration p {
+    font-size: 1.1em;
+    color: var(--text-light);
+    line-height: 1.8;
+  }
+
+  .fraction {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 4px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .fraction .top { border-bottom: 2px solid var(--primary); padding: 0 6px 2px; }
+  .fraction .bottom { padding: 2px 6px 0; }
+
+  .input-hint {
+    font-size: 0.85em;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 12px; }
+    .header h1 { font-size: 1.5em; }
+    .problem-card, .question-card, .help-level-selector, .progress-bar {
+      padding: 16px;
+    }
+    .level-buttons { flex-direction: column; align-items: center; }
+    .answer-section { flex-direction: column; }
+    .answer-input, .check-btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>עוזר הסתברות חכם</h1>
+    <p>בגרות 371 - שאלה 2: ענת ושקד בוחרות שירים</p>
+  </div>
+
+  <div class="problem-card">
+    <h2>נתוני השאלה</h2>
+    <p>לקראת הטיול השנתי יצרו ענת ושקד רשימה משותפת של שירים ששתיהן אוהבות לשמוע.</p>
+    <div class="data-box">
+      ברשימה היו סך הכול <span class="num">72</span> שירים, בשלוש שפות:<br>
+      - <span class="num">38</span> שירים בעברית<br>
+      - <span class="num">20</span> שירים באנגלית<br>
+      - והשאר, שירים בספרדית<br><br>
+      כל אחת בוחרת <strong>באקראי</strong> שיר אחד מתוך כל הרשימה (בנפרד).
+    </div>
+  </div>
+
+  <div class="help-level-selector">
+    <h3>באיזו רמת עזרה את/ה רוצה להתחיל?</h3>
+    <div class="level-buttons">
+      <button class="level-btn active" onclick="setLevel(1)">רק כיוון קטן</button>
+      <button class="level-btn" onclick="setLevel(2)">הנחיה מפורטת</button>
+      <button class="level-btn" onclick="setLevel(3)">פירוק לשלבים</button>
+    </div>
+  </div>
+
+  <div class="progress-bar">
+    <h3>התקדמות: <span id="progressText">0 מתוך 4</span></h3>
+    <div class="bar-track">
+      <div class="bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- שאלה א -->
+  <div class="question-card open" id="q1">
+    <div class="question-header" onclick="toggleQ('q1')">
+      <div class="q-number">א</div>
+      <div class="q-text">מהי ההסתברות שענת בחרה שיר בספרדית?</div>
+      <div class="q-status" id="q1-status"></div>
+    </div>
+    <div class="question-body">
+      <div class="hint-area" id="q1-hints"></div>
+      <button class="more-help-btn" id="q1-help-btn" onclick="showNextHint('q1')">עזרו לי להתחיל</button>
+      <div class="answer-section">
+        <label>התשובה שלי:</label>
+        <input type="text" class="answer-input" id="q1-answer" placeholder="למשל: 14/72">
+        <button class="check-btn" onclick="checkAnswer('q1')">בדיקה</button>
+      </div>
+      <p class="input-hint">ניתן לכתוב שבר כמו 14/72 או שבר מצומצם כמו 7/36</p>
+      <div class="feedback" id="q1-feedback"></div>
+    </div>
+  </div>
+
+  <!-- שאלה ב -->
+  <div class="question-card locked" id="q2">
+    <div class="question-header" onclick="toggleQ('q2')">
+      <div class="q-number">ב</div>
+      <div class="q-text">מהי ההסתברות ששתיהן בחרו שיר בעברית?</div>
+      <div class="q-status" id="q2-status"></div>
+    </div>
+    <div class="question-body">
+      <div class="hint-area" id="q2-hints"></div>
+      <button class="more-help-btn" id="q2-help-btn" onclick="showNextHint('q2')">עזרו לי להתחיל</button>
+      <div class="answer-section">
+        <label>התשובה שלי:</label>
+        <input type="text" class="answer-input" id="q2-answer" placeholder="למשל: 38/72 * 38/72">
+        <button class="check-btn" onclick="checkAnswer('q2')">בדיקה</button>
+      </div>
+      <p class="input-hint">ניתן לכתוב שבר כמו 1444/5184 או מצומצם כמו 361/1296</p>
+      <div class="feedback" id="q2-feedback"></div>
+    </div>
+  </div>
+
+  <!-- שאלה ג -->
+  <div class="question-card locked" id="q3">
+    <div class="question-header" onclick="toggleQ('q3')">
+      <div class="q-number">ג</div>
+      <div class="q-text">מהי ההסתברות ששתיהן בחרו שיר באותה השפה?</div>
+      <div class="q-status" id="q3-status"></div>
+    </div>
+    <div class="question-body">
+      <div class="hint-area" id="q3-hints"></div>
+      <button class="more-help-btn" id="q3-help-btn" onclick="showNextHint('q3')">עזרו לי להתחיל</button>
+      <div class="answer-section">
+        <label>התשובה שלי:</label>
+        <input type="text" class="answer-input" id="q3-answer" placeholder="">
+        <button class="check-btn" onclick="checkAnswer('q3')">בדיקה</button>
+      </div>
+      <p class="input-hint">ניתן לכתוב שבר רגיל או מצומצם</p>
+      <div class="feedback" id="q3-feedback"></div>
+    </div>
+  </div>
+
+  <!-- שאלה ד -->
+  <div class="question-card locked" id="q4">
+    <div class="question-header" onclick="toggleQ('q4')">
+      <div class="q-number">ד</div>
+      <div class="q-text">מהי ההסתברות שבדיוק אחת מהן בחרה שיר בעברית?</div>
+      <div class="q-status" id="q4-status"></div>
+    </div>
+    <div class="question-body">
+      <div class="hint-area" id="q4-hints"></div>
+      <button class="more-help-btn" id="q4-help-btn" onclick="showNextHint('q4')">עזרו לי להתחיל</button>
+      <div class="answer-section">
+        <label>התשובה שלי:</label>
+        <input type="text" class="answer-input" id="q4-answer" placeholder="">
+        <button class="check-btn" onclick="checkAnswer('q4')">בדיקה</button>
+      </div>
+      <p class="input-hint">ניתן לכתוב שבר רגיל או מצומצם</p>
+      <div class="feedback" id="q4-feedback"></div>
+    </div>
+  </div>
+
+  <div class="celebration" id="celebration">
+    <h2>כל הכבוד! סיימת את כל השאלה!</h2>
+    <p>
+      עכשיו את/ה יודע/ת לחשב הסתברות של מאורע בודד,<br>
+      הסתברות של חיתוך מאורעות בלתי תלויים,<br>
+      וגם לעבוד עם "או" ו"בדיוק אחד".<br><br>
+      המשיכו לתרגל - זה רק הולך ונהיה קל יותר!
+    </p>
+  </div>
+</div>
+
+<script>
+let helpLevel = 1;
+let completed = new Set();
+let hintIndex = { q1: 0, q2: 0, q3: 0, q4: 0 };
+let wrongAttempts = { q1: 0, q2: 0, q3: 0, q4: 0 };
+
+const hints = {
+  q1: [
+    // Level 1 hints (כיוון קטן)
+    [
+      { title: "כיוון", text: "קודם כל, כמה שירים בספרדית יש ברשימה? שימו לב שכתוב \"והשאר\" - מה זה אומר?" },
+    ],
+    // Level 2 hints (הנחיה מפורטת)
+    [
+      { title: "שלב 1 - מציאת הנתון החסר", text: "סך הכול יש 72 שירים. מתוכם 38 בעברית ו-20 באנגלית.<br>כדי למצוא כמה בספרדית, צריך לחשב:<br><span class='formula'>72 - 38 - 20 = ?</span>" },
+      { title: "שלב 2 - חישוב הסתברות", text: "נוסחת ההסתברות:<br><span class='formula'>P = מספר התוצאות הרצויות / מספר כל התוצאות האפשריות</span><br>מהו מספר התוצאות הרצויות (שירים בספרדית)?<br>מהו מספר כל התוצאות (כל השירים)?" },
+    ],
+    // Level 3 hints (פירוק מלא)
+    [
+      { title: "שלב 1 - כמה שירים בספרדית?", text: "סך הכול: 72 שירים<br>עברית: 38<br>אנגלית: 20<br>ספרדית = 72 - 38 - 20 = <strong>14</strong> שירים" },
+      { title: "שלב 2 - מה ההסתברות?", text: "ענת בוחרת שיר אחד באקראי מתוך כל 72 השירים.<br>יש 14 שירים בספרדית.<br><span class='formula'>P(ספרדית) = 14/72</span>" },
+      { title: "שלב 3 - צמצום השבר", text: "14 ו-72 שניהם מתחלקים ב-2:<br><span class='formula'>14/72 = 7/36</span><br>התשובה: <strong>7/36</strong>", isSolution: true },
+    ],
+  ],
+  q2: [
+    [
+      { title: "כיוון", text: "ענת בוחרת שיר ושקד בוחרת שיר - כל אחת בנפרד. האם הבחירות תלויות זו בזו? איך מחשבים הסתברות כשיש שני מאורעות בלתי תלויים?" },
+    ],
+    [
+      { title: "שלב 1 - זיהוי המאורעות", text: "מאורע A: ענת בחרה שיר בעברית<br>מאורע B: שקד בחרה שיר בעברית<br>המאורעות <strong>בלתי תלויים</strong> - הבחירה של ענת לא משפיעה על הבחירה של שקד." },
+      { title: "שלב 2 - הכלל", text: "כשמאורעות בלתי תלויים, ההסתברות ששניהם קורים:<br><span class='formula'>P(A וגם B) = P(A) × P(B)</span><br>מה P(A)? מה P(B)?" },
+    ],
+    [
+      { title: "שלב 1 - הסתברות לכל אחת", text: "ההסתברות שענת בחרה עברית:<br><span class='formula'>P(ענת-עברית) = 38/72</span><br>ההסתברות ששקד בחרה עברית:<br><span class='formula'>P(שקד-עברית) = 38/72</span>" },
+      { title: "שלב 2 - כפל (בלתי תלויים!)", text: "הבחירות בלתי תלויות, אז נכפיל:<br><span class='formula'>P(שתיהן עברית) = 38/72 × 38/72</span>" },
+      { title: "שלב 3 - חישוב", text: "נצמצם קודם: 38/72 = 19/36<br><span class='formula'>19/36 × 19/36 = 361/1296</span><br>התשובה: <strong>361/1296</strong>", isSolution: true },
+    ],
+  ],
+  q3: [
+    [
+      { title: "כיוון", text: "\"אותה שפה\" - זה יכול להיות שתיהן עברית, או שתיהן אנגלית, או שתיהן ספרדית. האם המקרים האלה יכולים לקרות בו-זמנית?" },
+    ],
+    [
+      { title: "שלב 1 - פירוק", text: "\"שתיהן באותה שפה\" = שתיהן עברית <strong>או</strong> שתיהן אנגלית <strong>או</strong> שתיהן ספרדית.<br>שלושת המקרים האלה <strong>זרים</strong> (לא יכולים לקרות ביחד)." },
+      { title: "שלב 2 - הכלל", text: "למאורעות זרים:<br><span class='formula'>P(A או B או C) = P(A) + P(B) + P(C)</span><br>חשבו כל אחד בנפרד (כמו בסעיף ב') ואז חברו!" },
+    ],
+    [
+      { title: "שלב 1 - שתיהן עברית", text: "כבר חישבנו בסעיף ב':<br><span class='formula'>P(שתיהן עברית) = 19/36 × 19/36 = 361/1296</span>" },
+      { title: "שלב 2 - שתיהן אנגלית", text: "P(אנגלית) = 20/72 = 10/36 = 5/18<br><span class='formula'>P(שתיהן אנגלית) = 10/36 × 10/36 = 100/1296</span>" },
+      { title: "שלב 3 - שתיהן ספרדית", text: "P(ספרדית) = 14/72 = 7/36<br><span class='formula'>P(שתיהן ספרדית) = 7/36 × 7/36 = 49/1296</span>" },
+      { title: "שלב 4 - חיבור", text: "מאחר שהמקרים זרים, נחבר:<br><span class='formula'>361/1296 + 100/1296 + 49/1296 = 510/1296</span><br>נצמצם ב-6: <span class='formula'>510/1296 = 85/216</span><br>התשובה: <strong>85/216</strong>", isSolution: true },
+    ],
+  ],
+  q4: [
+    [
+      { title: "כיוון", text: "\"בדיוק אחת\" - זה אומר שאחת בחרה עברית והשנייה לא, או הפוך. חשבו על שני המקרים האפשריים." },
+    ],
+    [
+      { title: "שלב 1 - פירוק", text: "\"בדיוק אחת בחרה עברית\" = שני מקרים זרים:<br>- ענת בחרה עברית <strong>ושקד לא</strong><br>- ענת לא בחרה עברית <strong>ושקד כן</strong>" },
+      { title: "שלב 2 - הנחיה", text: "קודם תחשבו את P(עברית) ואת P(לא עברית).<br>אחר כך תכפילו לכל מקרה (בלתי תלויים!) ותחברו (זרים!)." },
+    ],
+    [
+      { title: "שלב 1 - הסתברויות בסיסיות", text: "P(עברית) = 38/72 = 19/36<br>P(לא עברית) = 1 - 19/36 = 17/36" },
+      { title: "שלב 2 - מקרה ראשון", text: "ענת עברית ושקד לא עברית:<br><span class='formula'>19/36 × 17/36 = 323/1296</span>" },
+      { title: "שלב 3 - מקרה שני", text: "ענת לא עברית ושקד עברית:<br><span class='formula'>17/36 × 19/36 = 323/1296</span>" },
+      { title: "שלב 4 - סיכום", text: "המקרים זרים, אז נחבר:<br><span class='formula'>323/1296 + 323/1296 = 646/1296</span><br>נצמצם ב-2: <span class='formula'>646/1296 = 323/648</span><br>התשובה: <strong>323/648</strong>", isSolution: true },
+    ],
+  ],
+};
+
+// Accepted answers (as fractions evaluated to decimals)
+const answers = {
+  q1: [14/72, 7/36],
+  q2: [1444/5184, 361/1296, (38*38)/(72*72)],
+  q3: [510/1296, 85/216],
+  q4: [646/1296, 323/648],
+};
+
+function setLevel(level) {
+  helpLevel = level;
+  document.querySelectorAll('.level-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === level - 1);
+  });
+  // Reset hints for all non-completed questions
+  ['q1','q2','q3','q4'].forEach(qid => {
+    if (!completed.has(qid)) {
+      hintIndex[qid] = 0;
+      document.getElementById(qid + '-hints').innerHTML = '';
+      document.getElementById(qid + '-help-btn').style.display = '';
+      document.getElementById(qid + '-help-btn').textContent = 'עזרו לי להתחיל';
+      document.getElementById(qid + '-help-btn').disabled = false;
+    }
+  });
+}
+
+function toggleQ(qid) {
+  const card = document.getElementById(qid);
+  if (card.classList.contains('locked')) return;
+  card.classList.toggle('open');
+}
+
+function showNextHint(qid) {
+  const levelHints = hints[qid][helpLevel - 1];
+  const idx = hintIndex[qid];
+
+  if (idx >= levelHints.length) {
+    // If we're not at max detail level, offer to go deeper
+    if (helpLevel < 3) {
+      const hintsArea = document.getElementById(qid + '-hints');
+      const nextLevelHints = hints[qid][helpLevel]; // next level
+      // Show first hint from next level
+      const hint = nextLevelHints[0];
+      const div = document.createElement('div');
+      div.className = 'hint-box' + (hint.isSolution ? ' solution' : '');
+      div.innerHTML = `<h4>${hint.isSolution ? 'פתרון' : hint.title}</h4><p>${hint.text}</p>`;
+      hintsArea.appendChild(div);
+
+      // Update tracking to continue from next level
+      hintIndex[qid] = 1;
+      // Temporarily use next level hints for this question
+      hints[qid][helpLevel - 1] = nextLevelHints;
+
+      if (nextLevelHints.length <= 1) {
+        document.getElementById(qid + '-help-btn').disabled = true;
+        document.getElementById(qid + '-help-btn').textContent = 'הוצגו כל הרמזים';
+      }
+    }
+    return;
+  }
+
+  const hint = levelHints[idx];
+  const hintsArea = document.getElementById(qid + '-hints');
+  const div = document.createElement('div');
+  div.className = 'hint-box' + (hint.isSolution ? ' solution' : '');
+  div.innerHTML = `<h4>${hint.isSolution ? 'פתרון מלא' : hint.title}</h4><p>${hint.text}</p>`;
+  hintsArea.appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  hintIndex[qid]++;
+
+  const btn = document.getElementById(qid + '-help-btn');
+  if (hintIndex[qid] >= levelHints.length) {
+    if (helpLevel < 3) {
+      btn.textContent = 'אני צריך/ה עוד עזרה - תפרקו לי יותר';
+    } else {
+      btn.disabled = true;
+      btn.textContent = 'הוצגו כל הרמזים';
+    }
+  } else {
+    btn.textContent = 'עוד רמז';
+  }
+}
+
+function parseFraction(str) {
+  str = str.trim().replace(/\s/g, '');
+
+  // Handle multiplication: 38/72 * 38/72
+  if (str.includes('*')) {
+    const parts = str.split('*');
+    let result = 1;
+    for (const p of parts) {
+      const val = parseFraction(p);
+      if (isNaN(val)) return NaN;
+      result *= val;
+    }
+    return result;
+  }
+
+  // Handle addition: a + b
+  if (str.includes('+')) {
+    const parts = str.split('+');
+    let result = 0;
+    for (const p of parts) {
+      const val = parseFraction(p);
+      if (isNaN(val)) return NaN;
+      result += val;
+    }
+    return result;
+  }
+
+  // Simple fraction a/b
+  if (str.includes('/')) {
+    const parts = str.split('/');
+    if (parts.length !== 2) return NaN;
+    const num = parseFloat(parts[0]);
+    const den = parseFloat(parts[1]);
+    if (den === 0) return NaN;
+    return num / den;
+  }
+
+  // Decimal
+  return parseFloat(str);
+}
+
+const encouragements = [
+  "לא נורא, ננסה שוב! קראו שוב את הרמזים.",
+  "כמעט! נסו לחשוב מה לא הלך. תבקשו עוד רמז אם צריך.",
+  "זה בסדר לטעות - ככה לומדים! נסו שוב או בקשו עוד עזרה.",
+  "אל תוותרו! הסתכלו שוב על הנתונים ונסו.",
+];
+
+function checkAnswer(qid) {
+  const input = document.getElementById(qid + '-answer');
+  const feedback = document.getElementById(qid + '-feedback');
+  const val = input.value.trim();
+
+  if (!val) {
+    feedback.className = 'feedback show wrong';
+    feedback.textContent = 'צריך לכתוב תשובה קודם!';
+    return;
+  }
+
+  const parsed = parseFraction(val);
+  if (isNaN(parsed)) {
+    feedback.className = 'feedback show wrong';
+    feedback.textContent = 'לא הצלחתי להבין את הפורמט. נסו לכתוב שבר כמו 7/36';
+    return;
+  }
+
+  const isCorrect = answers[qid].some(ans => Math.abs(parsed - ans) < 0.0001);
+
+  if (isCorrect) {
+    input.classList.remove('wrong');
+    input.classList.add('correct');
+    input.disabled = true;
+    feedback.className = 'feedback show correct';
+    feedback.textContent = 'מצוין! תשובה נכונה!';
+
+    completed.add(qid);
+    document.getElementById(qid + '-status').textContent = '\u2714';
+    document.getElementById(qid).classList.add('completed');
+    document.getElementById(qid + '-help-btn').style.display = 'none';
+
+    updateProgress();
+    unlockNext(qid);
+  } else {
+    wrongAttempts[qid]++;
+    input.classList.remove('correct');
+    input.classList.add('wrong');
+
+    if (wrongAttempts[qid] >= 3 && hintIndex[qid] === 0) {
+      feedback.className = 'feedback show encouragement';
+      feedback.textContent = 'נראה שקשה לך. לחצו על "עזרו לי להתחיל" כדי לקבל רמז!';
+    } else if (wrongAttempts[qid] >= 2 && hintIndex[qid] < (hints[qid][helpLevel-1] || []).length) {
+      feedback.className = 'feedback show encouragement';
+      feedback.textContent = encouragements[Math.min(wrongAttempts[qid] - 1, encouragements.length - 1)] + ' לחצו על "עוד רמז".';
+      // Auto-show next hint after multiple failures
+      showNextHint(qid);
+    } else {
+      feedback.className = 'feedback show wrong';
+      feedback.textContent = encouragements[Math.min(wrongAttempts[qid] - 1, encouragements.length - 1)];
+    }
+
+    setTimeout(() => {
+      input.classList.remove('wrong');
+    }, 1500);
+  }
+}
+
+function unlockNext(qid) {
+  const order = ['q1', 'q2', 'q3', 'q4'];
+  const idx = order.indexOf(qid);
+  if (idx < order.length - 1) {
+    const next = order[idx + 1];
+    const card = document.getElementById(next);
+    card.classList.remove('locked');
+    setTimeout(() => {
+      card.classList.add('open');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 500);
+  }
+}
+
+function updateProgress() {
+  const count = completed.size;
+  document.getElementById('progressText').textContent = count + ' מתוך 4';
+  document.getElementById('progressFill').style.width = (count / 4 * 100) + '%';
+
+  if (count === 4) {
+    setTimeout(() => {
+      document.getElementById('celebration').classList.add('show');
+      document.getElementById('celebration').scrollIntoView({ behavior: 'smooth' });
+    }, 800);
+  }
+}
+
+// Allow Enter to check answer
+document.querySelectorAll('.answer-input').forEach(input => {
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const qid = input.id.replace('-answer', '');
+      checkAnswer(qid);
+    }
+  });
+});
+</script>
+</body>
+</html>
